@@ -1,17 +1,20 @@
 from __future__ import annotations
+
+
 def is_dark_mode() -> bool:
     from PyQt6.QtCore import Qt
     from PyQt6.QtGui import QGuiApplication
 
     hints = QGuiApplication.styleHints()
-    if hasattr(hints, 'colorScheme'):
-        return hints.colorScheme() == Qt.ColorScheme.Dark 
+    if hasattr(hints, "colorScheme"):
+        return hints.colorScheme() == Qt.ColorScheme.Dark
     return False
+
 
 def stylesheet(dark: bool) -> str:
     if dark:
         return """
-    QWidget { background: #1C1C1E; color: #F5F5F7; font-size: 14px; }
+        QWidget { background: #1C1C1E; color: #F5F5F7; font-size: 14px; }
         QMainWindow, QDialog { background: #1C1C1E; }
         #sidebar { background: #242426; border-right: 1px solid #343437; }
         #sidebarHeader { color: #F5F5F7; font-size: 22px; font-weight: 700; }
@@ -40,6 +43,9 @@ def stylesheet(dark: bool) -> str:
         #sendButton:disabled { background: #454548; color: #8E8E93; }
         #iconButton { background: transparent; border: none; border-radius: 16px; min-width: 32px; min-height: 32px; color: #8E8E93; font-size: 17px; }
         #iconButton:hover { background: #3A3A3D; color: #F5F5F7; }
+        #newGroupButton { background: #2C2C2E; color: #F5F5F7; border: 1px solid #3A3A3D; border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+        #newGroupButton:hover { background: #3A3A3D; }
+        #fileOpenButton { background: transparent; color: #0A84FF; border: 1px solid #0A84FF; border-radius: 8px; padding: 4px 10px; font-size: 11px; }
         #emptyState { color: #8E8E93; font-size: 17px; }
         QScrollBar:vertical { background: transparent; width: 9px; margin: 3px; }
         QScrollBar::handle:vertical { background: #555559; border-radius: 4px; min-height: 24px; }
@@ -79,6 +85,9 @@ def stylesheet(dark: bool) -> str:
     #sendButton:disabled { background: #D8D8DC; color: #8E8E93; }
     #iconButton { background: transparent; border: none; border-radius: 16px; min-width: 32px; min-height: 32px; color: #6E6E73; font-size: 17px; }
     #iconButton:hover { background: #E9E9EB; color: #1D1D1F; }
+    #newGroupButton { background: #FFFFFF; color: #1D1D1F; border: 1px solid #D8D8DC; border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+    #newGroupButton:hover { background: #E9E9EB; }
+    #fileOpenButton { background: transparent; color: #007AFF; border: 1px solid #007AFF; border-radius: 8px; padding: 4px 10px; font-size: 11px; }
     #emptyState { color: #8E8E93; font-size: 17px; }
     QScrollBar:vertical { background: transparent; width: 9px; margin: 3px; }
     QScrollBar::handle:vertical { background: #C7C7CC; border-radius: 4px; min-height: 24px; }

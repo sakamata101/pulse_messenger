@@ -8,7 +8,6 @@ from ..config import DEVICE_TIMEOUT_SECONDS
 
 @dataclass(slots=True)
 class Device:
-    """A remote Pulse instance discovered on the local network."""
 
     device_id: str
     username: str

@@ -4,11 +4,11 @@ import logging
 import socket
 import struct
 import threading
-import time 
+import time
 from collections.abc import Callable
 
 from ..config import (
-    BROADCAST_ADRESS,
+    BROADCAST_ADDRESS,
     MULTICAST_GROUP,
     HEARTBEAT_INTERVAL_SECONDS,
     PROTOCOL_VERSION,
@@ -22,15 +22,16 @@ from .protocol import ProtocolError, dumps, loads
 
 log = logging.getLogger(__name__)
 
+
 class DiscoveryService:
 
     def __init__(
-            self,
-            device_id: str,
-            username: str,
-            hostname: str,
-            tcp_port: int,
-            on_device: Callable[[Device], None]
+        self,
+        device_id: str,
+        username: str,
+        hostname: str,
+        tcp_port: int,
+        on_device: Callable[[Device], None],
     ) -> None:
         self.device_id = device_id
         self.username = username
@@ -41,11 +42,10 @@ class DiscoveryService:
         self._state_lock = threading.Lock()
         self._socket: socket.socket | None = None
         self._recent_payloads: dict[tuple[str, str], float] = {}
-        self._thread = threading.Thread(target=self._run, name='pulse-discovery', daemon=True)
+        self._thread = threading.Thread(target=self._run, name="pulse-discovery", daemon=True)
 
     def start(self) -> None:
         self._thread.start()
-
 
     def stop(self) -> None:
         self._stop.set()
@@ -54,7 +54,8 @@ class DiscoveryService:
                 self._socket.close()
             except OSError:
                 pass
-            self._thread.join(timeout=1.5)
+        self._thread.join(timeout=1.5)
+
     def set_username(self, username: str) -> None:
         with self._state_lock:
             self.username = username
@@ -69,7 +70,8 @@ class DiscoveryService:
         self._send_datagram(self._heartbeat_payload())
 
     def scan_now(self) -> None:
-        self._send_datagram(dumps({'type': 'scan', 'device_id': self.device_id, 'version': PROTOCOL_VERSION}))
+        """Ask peers to reply immediately instead of waiting for their next heartbeat."""
+        self._send_datagram(dumps({"type": "scan", "device_id": self.device_id, "version": PROTOCOL_VERSION}))
 
     def _send_datagram(self, payload: bytes) -> None:
         sock = self._socket
@@ -77,28 +79,27 @@ class DiscoveryService:
             return
         destinations = {(MULTICAST_GROUP, UDP_DISCOVERY_PORT)}
         destinations.update((address, UDP_DISCOVERY_PORT) for address in broadcast_addresses())
-        destinations.add((BROADCAST_ADRESS, UDP_DISCOVERY_PORT))
+        destinations.add((BROADCAST_ADDRESS, UDP_DISCOVERY_PORT))
         for destination in destinations:
             try:
                 sock.sendto(payload, destination)
             except OSError as exc:
-                log.debug('Discovery announcement to %s failed: %s', destination[0], exc)
+                log.debug("Discovery announcement to %s failed: %s", destination[0], exc)
 
     def _heartbeat_payload(self) -> bytes:
         with self._state_lock:
             payload = {
-                'type': 'heartbeat',
-                'version': PROTOCOL_VERSION,
-                'device_id':self.device_id,
-                'username': self.username,
-                'hostname': self.hostname,
-                'ip': local_ip(),
-                'port': self.tcp_port,
+                "type": "heartbeat",
+                "version": PROTOCOL_VERSION,
+                "device_id": self.device_id,
+                "username": self.username,
+                "hostname": self.hostname,
+                "ip": local_ip(),
+                "port": self.tcp_port,
             }
         return dumps(payload)
 
     def _open_socket(self) -> socket.socket:
-        """Create and configure the UDP discovery socket."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         if hasattr(socket, "SO_REUSEPORT"):
@@ -123,7 +124,6 @@ class DiscoveryService:
         return sock
 
     def _run(self) -> None:
-        """Discovery thread loop: send heartbeats and process incoming packets."""
         try:
             self._socket = self._open_socket()
         except OSError as exc:

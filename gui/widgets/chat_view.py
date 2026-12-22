@@ -42,21 +42,18 @@ class ChatView(QWidget):
 
 
     def set_dark(self, dark: bool) -> None:
-        """Switch bubble colors and rebuild the transcript for the new theme."""
         if self.dark == dark:
             return
         self.dark = dark
         self.set_messages(self._messages)
 
     def add_message(self, message: Message) -> None:
-        """Append a message bubble and scroll to the bottom."""
         self._messages.append(message)
         bubble = MessageBubble(message, self.dark)
         self.messages_layout.insertWidget(self.messages_layout.count() - 1, bubble)
         self.scroll_to_bottom()
 
     def set_messages(self, messages: list[Message]) -> None:
-        """Replace the visible transcript with a saved history."""
         self._messages = list(messages)
         while self.messages_layout.count() > 1:
             item = self.messages_layout.takeAt(0)
@@ -67,7 +64,6 @@ class ChatView(QWidget):
         self.scroll_to_bottom()
 
     def refresh_statuses(self) -> None:
-        """Refresh delivery/read labels on all visible bubbles."""
         for index in range(self.messages_layout.count() - 1):
             widget = self.messages_layout.itemAt(index).widget()
             if isinstance(widget, MessageBubble):
@@ -75,12 +71,10 @@ class ChatView(QWidget):
         self.scroll_to_bottom()
 
     def set_typing(self, typing: bool, name: str = "") -> None:
-        """Show or hide the remote typing indicator."""
         self.typing_label.setText(f"{name} is typing…" if name else "typing…")
         self.typing_label.setVisible(typing)
         if typing:
             self.scroll_to_bottom()
 
     def scroll_to_bottom(self) -> None:
-        """Move the transcript scrollbar to the newest message."""
         self.scroll.verticalScrollBar().setValue(self.scroll.verticalScrollBar().maximum())
